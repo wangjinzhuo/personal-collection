@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.doubanio.com data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; font-src 'self'">
+<meta name="description" content="A private, encrypted personal collection.">
+<title>Jinzhuo's Collection · 个人藏馆</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<main id="lockView" class="lock-view">
+  <div class="lock-art" aria-hidden="true"><div class="art-books"><i></i><i></i><i></i><i></i><i></i></div><div class="art-film"></div><div class="art-disc"></div></div>
+  <section class="lock-card">
+    <span class="eyebrow">JINZHUO'S COLLECTION</span>
+    <h1>个人藏馆</h1>
+    <p class="lock-intro">书、电影、音乐与生活里的珍藏。</p>
+    <div class="lock-symbol" aria-hidden="true">◎</div>
+    <h2>解锁你的藏馆</h2>
+    <p class="muted">收藏数据库已加密。密钥仅用于当前浏览器解密，不会发送给服务器。</p>
+    <form id="unlockForm">
+      <label for="vaultChoice">数据库来源</label>
+      <select id="vaultChoice"><option value="remote">网站加密备份</option></select>
+      <label for="password">藏馆密钥</label>
+      <div class="password-row"><input id="password" type="password" placeholder="输入解锁密钥" required autocomplete="off" spellcheck="false"><button id="togglePassword" type="button" class="quiet">显示</button></div>
+      <button id="unlockButton" type="submit" class="primary wide">进入藏馆</button>
+      <div id="unlockError" class="feedback" role="status" aria-live="polite"></div>
+    </form>
+    <label for="localVault" class="file-label">也可打开自己的加密备份文件</label>
+    <input type="file" id="localVault" accept=".json,application/json" class="file-input">
+    <footer class="lock-footer">AES-256-GCM · 本地解密 · 无跟踪</footer>
+  </section>
+</main>
+
+<div id="collectionView" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">J.</div><div><strong>个人藏馆</strong><span>JINZHUO'S COLLECTION</span></div></div>
+    <nav id="categoryNav" aria-label="藏馆分类" class="category-nav"></nav>
+    <div class="sidebar-bottom"><button id="settingsBtn" class="side-button">偏好与备份</button><button id="lockBtn" class="side-button">锁定藏馆</button><p id="sourceLabel" class="side-caption"></p></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><span class="eyebrow dark">MY CULTURAL ARCHIVE</span><h1 id="pageTitle">全部收藏</h1></div><button id="addBtn" class="primary">＋ 新增收藏</button></header>
+    <section id="overview" class="overview" aria-label="收藏概览">
+      <div class="overview-top">
+        <div class="hero-stat"><div class="eyebrow dark">收藏总数</div><div id="totalCount" class="hero-number">0</div><div id="overviewSubtitle" class="muted"></div></div>
+        <div class="distribution" id="distribution"></div>
+      </div>
+      <div class="chart-wrap"><div class="chart-heading"><h2>收藏时间轴</h2><span id="chartSpan" class="muted"></span></div><div id="yearChart" class="year-chart"></div></div>
+    </section>
+    <section class="browse-section" aria-label="浏览收藏">
+      <div class="section-heading"><div><h2 id="browseTitle">浏览收藏</h2><p class="muted" id="resultCount"></p></div><div class="view-switch" aria-label="布局"><button id="gridBtn" aria-pressed="true" title="封面墙">▦ 网格</button><button id="listBtn" aria-pressed="false" title="列表">☰ 列表</button></div></div>
+      <div class="toolbar">
+        <label class="search-label" for="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索标题、作者、导演、音乐人、标签…"></label>
+        <select id="statusFilter" aria-label="收藏状态"><option value="all">全部状态</option><option value="collect">已完成</option><option value="do">进行中</option><option value="wish">计划中</option></select>
+        <select id="ratingFilter" aria-label="个人评分"><option value="all">全部评分</option><option value="5">五星</option><option value="4">四星</option><option value="3">三星</option><option value="2">二星</option><option value="1">一星</option><option value="none">未评分</option></select>
+        <select id="yearFilter" aria-label="收藏年份"><option value="all">所有年份</option></select>
+        <select id="sortFilter" aria-label="排序"><option value="date-desc">最近收藏</option><option value="date-asc">最早收藏</option><option value="rating-desc">评分从高到低</option><option value="title">作品名称</option></select>
+      </div>
+      <div class="subtoolbar"><label class="cover-toggle"><input id="coverToggle" type="checkbox"> 加载豆瓣封面</label><span class="muted cover-hint">默认关闭外部图片请求</span><button id="resetFilters" class="text-button">重置筛选</button></div>
+      <div id="cards" class="cards"></div>
+      <div id="emptyState" class="empty" hidden><h3>没有匹配的收藏</h3><p>试试其他关键词或清除筛选条件。</p></div>
+      <div id="pagination" class="pagination"><button id="prevPage" type="button">上一页</button><span id="pageStatus"></span><button id="nextPage" type="button">下一页</button></div>
+    </section>
+    <footer class="page-footer"><span>个人藏馆 · 私有加密档案</span><span id="dataDate"></span></footer>
+  </main>
+</div>
+
+<dialog id="detailDialog" class="detail-dialog"><div class="dialog-header"><h2 id="detailHeading">收藏详情</h2><button class="icon-button" id="closeDetail" aria-label="关闭">×</button></div><div id="detailBody"></div><div class="dialog-actions"><button id="editBtn" class="primary">编辑收藏</button><button id="closeDetailBottom" class="secondary">关闭</button></div></dialog>
+<dialog id="editDialog"><form id="editForm">
+  <div class="dialog-header"><h2 id="editHeading">新增收藏</h2><button type="button" id="closeEdit" class="icon-button" aria-label="关闭">×</button></div>
+  <div class="edit-fields">
+    <label>作品名称<input id="editTitle" required maxlength="300"></label>
+    <label>分类<select id="editCategory"></select></label>
+    <label>状态<select id="editStatus"><option value="collect">已完成</option><option value="do">进行中</option><option value="wish">计划中</option></select></label>
+    <label>个人评分<select id="editRating"><option value="">未评分</option><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select></label>
+    <label>收藏日期<input id="editDate" type="date"></label>
+    <label>标签<input id="editTags" placeholder="以空格或逗号分隔"></label>
+    <label class="full">作品信息<textarea id="editMetadata" rows="3" placeholder="作者、导演、演员、年代、类型等"></textarea></label>
+    <label class="full">原始链接<input id="editUrl" type="url" placeholder="https://..."></label>
+    <label class="full">短评和笔记<textarea id="editComment" rows="5" placeholder="保留你自己的感受与思考"></textarea></label>
+  </div>
+  <div class="feedback" id="editFeedback" role="status"></div>
+  <div class="dialog-actions"><button type="submit" id="saveEdit" class="primary">加密保存到本机</button><button type="button" id="cancelEdit" class="secondary">取消</button></div>
+</form></dialog>
+<dialog id="settingsDialog"><div class="dialog-header"><h2>偏好与备份</h2><button id="closeSettings" class="icon-button" aria-label="关闭">×</button></div><div class="settings-body">
+  <h3>加密数据</h3><p id="settingsStats"></p><p>网站备份是只读的初始密文。新增或修改会以加密形式保存至当前浏览器，并可导出新密文用于同步到其他设备或替换 GitHub 的 <code>vault.json</code>。</p>
+  <button id="exportVault" class="primary">下载最新加密数据库</button>
+  <p class="muted">不要上传解锁密钥或任何未加密的收藏文件。浏览器本地密文不会自动同步 GitHub。</p>
+  <h3>隐私</h3><p>没有服务器端个人数据库，没有统计脚本。封面仅在主动启用时从豆瓣 CDN 加载；原始豆瓣链接仅在你点击时打开。</p>
+  <h3>数据来源</h3><p id="sourceStats"></p>
+  <div class="feedback" id="settingsFeedback" role="status"></div>
+</div><div class="dialog-actions"><button id="closeSettingsBottom" class="secondary">完成</button></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
